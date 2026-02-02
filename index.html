@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio Bloque III: Moderno y Contemporáneo</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* TEMA: HIGH-TECH (Cyberpunk Arquitectónico) */
+            --bg-deep: #050505;
+            --bg-panel: #0b0c10;
+            --bg-card: #14161f;
+            
+            /* NEONES */
+            --cyan: #45f3ff;
+            --cyan-dim: rgba(69, 243, 255, 0.1);
+            --magenta: #ff2a6d;
+            --magenta-dim: rgba(255, 42, 109, 0.1);
+            --yellow: #ffee00;
+            
+            /* ESTADOS */
+            --success: #05ffa1;
+            --error: #ff2a6d;
+            
+            /* TEXTO */
+            --text-main: #c5c6c7;
+            --text-mute: #66fcf1; /* Cian apagado para detalles técnicos */
+            
+            /* UI */
+            --border: 1px solid rgba(69, 243, 255, 0.2);
+            --glow: 0 0 10px rgba(69, 243, 255, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; user-select: none; }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: linear-gradient(rgba(11, 12, 16, 0.8), rgba(5, 5, 5, 1)), 
+                              repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(69, 243, 255, 0.03) 1px, rgba(69, 243, 255, 0.03) 2px);
+            background-size: 100% 100%, 100% 4px;
+        }
+
+        /* --- HUD HEADER --- */
+        header {
+            height: 70px;
+            background: rgba(11, 12, 16, 0.95);
+            border-bottom: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+        }
+
+        .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .brand span { color: var(--cyan); text-shadow: var(--glow); }
+
+        .sys-stats {
+            display: flex;
+            gap: 40px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .stat-box { text-align: right; }
+        .label { color: #666; display: block; font-size: 0.7rem; margin-bottom: 2px; }
+        .value { color: var(--cyan); font-weight: 700; font-size: 1rem; }
+        .value.alert { color: var(--magenta); }
+
+        /* --- LAYOUT --- */
+        .interface {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            height: calc(100vh - 70px);
+        }
+
+        /* --- NAV PANEL --- */
+        .nav-panel {
+            background: var(--bg-panel);
+            border-right: var(--border);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-head {
+            padding: 0 20px 15px 20px;
+            font-family: 'Orbitron';
+            color: var(--cyan);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #222;
+            margin-bottom: 10px;
+        }
+
+        .nav-btn {
+            padding: 18px 25px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            color: #888;
+        }
+
+        .nav-btn:hover:not(.locked) { background: rgba(69, 243, 255, 0.05); color: #fff; }
+        
+        .nav-btn.active {
+            background: linear-gradient(90deg, var(--cyan-dim) 0%, transparent 100%);
+            border-left-color: var(--cyan);
+            color: #fff;
+            text-shadow: 0 0 5px var(--cyan);
+        }
+
+        .nav-btn.locked { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+
+        .nav-title { font-weight: 700; font-size: 1rem; display: block; margin-bottom: 2px; }
+        .nav-sub { font-size: 0.75rem; font-family: 'Roboto Mono'; }
+
+        /* --- MAIN VIEWPORT --- */
+        .viewport {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .terminal-card {
+            background: var(--bg-card);
+            border: var(--border);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            animation: boot 0.4s ease-out;
+        }
+        
+        @keyframes boot { from { opacity: 0; transform: scaleY(0.95); } to { opacity: 1; transform: scaleY(1); } }
+
+        /* Cyberpunk corners */
+        .corner { position: absolute; width: 10px; height: 10px; border: 2px solid var(--cyan); transition: all 0.3s; }
+        .tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+        .bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        .br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        .q-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-family: 'Roboto Mono';
+            font-size: 0.8rem;
+            color: var(--cyan);
+        }
+
+        .q-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 35px;
+            color: #fff;
+        }
+
+        .opts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .opt {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid #333;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            color: #aaa;
+        }
+
+        .opt:hover:not(.disabled) {
+            border-color: var(--cyan);
+            background: var(--cyan-dim);
+            color: #fff;
+            box-shadow: var(--glow);
+        }
+
+        .opt.selected {
+            border-color: var(--cyan);
+            background: var(--cyan-dim);
+            color: #fff;
+        }
+
+        .opt.correct { border-color: var(--success); background: rgba(5, 255, 161, 0.1); color: var(--success); }
+        .opt.wrong { border-color: var(--error); background: rgba(255, 42, 109, 0.1); opacity: 0.5; }
+
+        .key {
+            font-family: 'Roboto Mono';
+            font-weight: 700;
+            margin-right: 15px;
+            color: #555;
+            min-width: 20px;
+        }
+        .selected .key { color: var(--cyan); }
+
+        /* --- CONTROLS --- */
+        .ctrl-panel {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #222;
+            padding-top: 25px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 12px 30px;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover:not(:disabled) { border-color: #fff; color: #fff; }
+        
+        .btn-exec {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 10px rgba(69, 243, 255, 0.1);
+        }
+        .btn-exec:hover:not(:disabled) {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyan);
+        }
+        
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; border-color: #333; }
+
+        /* --- FEEDBACK --- */
+        .console {
+            margin-top: 30px;
+            background: #000;
+            border-left: 3px solid #333;
+            padding: 20px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .console.ok { border-color: var(--success); color: var(--success); }
+        .console.err { border-color: var(--error); color: var(--error); }
+        .log-msg { color: #888; margin-top: 5px; line-height: 1.6; }
+
+        /* --- DATA BANK (RIGHT) --- */
+        .data-bank {
+            background: var(--bg-panel);
+            border-left: var(--border);
+            padding: 25px;
+            overflow-y: auto;
+        }
+        .data-card {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #222;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #bbb;
+            border-left: 2px solid var(--magenta);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* SCROLL */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        @media (max-width: 1200px) {
+            .interface { grid-template-columns: 240px 1fr; }
+            .data-bank { display: none; }
+            .opts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">ARCH<span>SYSTEM</span> v6.1</div>
+    <div class="sys-stats">
+        <div class="stat-box">
+            <span class="label">MODULE</span>
+            <span class="value" style="color:#fff">BLOCK III</span>
+        </div>
+        <div class="stat-box">
+            <span class="label">SYNC</span>
+            <span class="value" id="ui-score">0%</span>
+        </div>
+        <div class="stat-box">
+            <span class="label">TIME</span>
+            <span class="value" id="ui-timer">00:00</span>
+        </div>
+    </div>
+</header>
+
+<div class="interface">
+    <nav class="nav-panel">
+        <div class="nav-head">NAVIGATION DECK</div>
+        <div id="nav-list"></div>
+    </nav>
+
+    <main class="viewport">
+        <div class="terminal-card" id="quiz-area">
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            
+            <div style="text-align:center; padding:60px;">
+                <h1 style="font-family:'Orbitron'; font-size:3rem; color:var(--cyan); margin-bottom:20px; text-shadow:0 0 20px var(--cyan-dim);">BLOQUE III</h1>
+                <p style="font-size:1.2rem; color:#888; margin-bottom:50px;">
+                    Modernidad, Postmodernidad y Contemporaneidad.<br>
+                    Base de datos completa cargada.
+                </p>
+                <button class="btn btn-exec" onclick="APP.startLevel(0)">INITIALIZE SYSTEM</button>
+            </div>
+        </div>
+    </main>
+
+    <aside class="data-bank">
+        <div class="nav-head" style="border:none; padding-left:0;">DATA STREAM</div>
+        <div id="feed">
+            <div style="text-align:center; padding:40px; color:#444; font-family:'Roboto Mono'; font-size:0.8rem;">
+                Awaiting input data...
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script>
+/**
+ * ARCHITECTURE DATABASE: BLOCK 3
+ * Sources: PPTs (Siglos XIX-XX, Postmodernidad, Contemporanea) + Exams
+ */
+const DB = [
+    {
+        title: "01. Modernidad Global",
+        desc: "S. XIX, Vanguardias y Maestros",
+        qs: [
+            {
+                q: "¿Qué innovación tecnológica del siglo XIX permitió la creación de grandes luces y estructuras como el Palacio de Cristal?",
+                opts: [
+                    "El adobe reforzado.",
+                    "La producción industrial de hierro, acero y vidrio.",
+                    "El hormigón romano.",
+                    "La madera laminada."
+                ],
+                correct: 1,
+                why: "La Revolución Industrial trajo el acero y el vidrio, cambiando para siempre la escala y transparencia de la arquitectura."
+            },
+            {
+                q: "El 'Eclecticismo' del siglo XIX se define como:",
+                opts: [
+                    "Un estilo puro y original.",
+                    "La combinación de elementos de diferentes estilos históricos en una misma obra.",
+                    "La ausencia de decoración.",
+                    "La construcción en cavernas."
+                ],
+                correct: 1,
+                why: "Es la selección y mezcla de estilos (neogótico, neoclásico, neobarroco) según la función del edificio."
+            },
+            {
+                q: "La máxima 'Menos es más' (Less is more) pertenece a:",
+                opts: [
+                    "Robert Venturi.",
+                    "Ludwig Mies van der Rohe.",
+                    "Le Corbusier.",
+                    "Frank Gehry."
+                ],
+                correct: 1,
+                why: "Mies van der Rohe buscaba la pureza absoluta, la honestidad estructural y la eliminación de todo lo superfluo."
+            },
+            {
+                q: "¿Cuáles son parte de los '5 Puntos de la Nueva Arquitectura' de Le Corbusier?",
+                opts: [
+                    "Muros gruesos y ventanas pequeñas.",
+                    "Pilotis, Planta libre, Fachada libre, Ventana corrida y Terraza jardín.",
+                    "Techos a dos aguas.",
+                    "Simetría axial estricta."
+                ],
+                correct: 1,
+                why: "Estos principios liberaron al muro de su función de carga gracias al hormigón armado, permitiendo fachadas de vidrio."
+            },
+            {
+                q: "El 'Seagram Building' (Nueva York) es el ícono del:",
+                opts: [
+                    "Postmodernismo.",
+                    "Estilo Internacional (Racionalismo).",
+                    "Deconstructivismo.",
+                    "Art Nouveau."
+                ],
+                correct: 1,
+                why: "Obra de Mies, representa la perfección del rascacielos moderno: estructura de acero y piel de vidrio y bronce."
+            },
+            {
+                q: "La Escuela de la Bauhaus, fundada por Walter Gropius, buscaba:",
+                opts: [
+                    "Copiar el arte griego.",
+                    "Unificar arte, artesanía y tecnología industrial (diseño para la producción en masa).",
+                    "Rechazar la máquina.",
+                    "Usar solo oro y mármol."
+                ],
+                correct: 1,
+                why: "Sentó las bases del diseño moderno, priorizando la funcionalidad y la estética de la máquina."
+            },
+            {
+                q: "[EXAMEN] ¿Qué arquitecto diseñó la 'Casa Farnsworth' (Caja de cristal elevada)?",
+                opts: ["Le Corbusier", "Mies van der Rohe", "Wright", "Aalto"],
+                correct: 1,
+                why: "Es el ejemplo extremo de la desmaterialización de la vivienda: un solo espacio envuelto en vidrio en la naturaleza."
+            },
+            {
+                q: "El Racionalismo prioriza:",
+                opts: [
+                    "El ornamento.",
+                    "La función sobre la forma ('La forma sigue a la función').",
+                    "El capricho del artista.",
+                    "La historia."
+                ],
+                correct: 1,
+                why: "Busca la eficiencia, la lógica constructiva y el rechazo a la decoración añadida."
+            },
+            {
+                q: "¿Qué material hizo posible la 'Planta Libre'?",
+                opts: ["Adobe", "Hormigón Armado y Acero (estructura de esqueletos).", "Madera.", "Piedra."],
+                correct: 1,
+                why: "Al separar la estructura (columnas) de los cerramientos, los muros internos pueden colocarse donde sea."
+            },
+            {
+                q: "El 'Estilo Internacional' se llama así porque:",
+                opts: [
+                    "Era solo de Europa.",
+                    "Sus principios racionales eran aplicables universalmente, ignorando el contexto local.",
+                    "Era colonial.",
+                    "Usaba banderas."
+                ],
+                correct: 1,
+                why: "La caja de cristal y hormigón se podía construir igual en Tokio, Nueva York o Berlín."
+            }
+        ]
+    },
+    {
+        title: "02. Modernidad en Cuenca",
+        desc: "Contexto 1948-1960 y Evolución Local",
+        qs: [
+            {
+                q: "[EXAMEN] ¿Cuál fue el periodo de estabilidad política (3 gobiernos: Galo Plaza, Velasco Ibarra, Camilo Ponce) que impulsó la modernidad?",
+                opts: [
+                    "1920-1930",
+                    "1948-1960",
+                    "1980-1990",
+                    "2000-2010"
+                ],
+                correct: 1,
+                why: "Conocido como el periodo de estabilidad democrática y auge exportador, permitió la planificación urbana moderna."
+            },
+            {
+                q: "En la arquitectura moderna cuencana, ¿qué cambio sufrieron las cubiertas?",
+                opts: [
+                    "Se hicieron más inclinadas.",
+                    "Transición de la teja tradicional a la losa plana de hormigón.",
+                    "Se usó paja.",
+                    "Desaparecieron."
+                ],
+                correct: 1,
+                why: "La losa plana era el símbolo de progreso técnico y ruptura con el pasado colonial."
+            },
+            {
+                q: "[EXAMEN] V/F: En el movimiento moderno cuencano, ¿la madera se usaba para la estructura principal de edificios?",
+                opts: [
+                    "Verdadero.",
+                    "Falso. La estructura pasó a ser hormigón/ladrillo; la madera quedó para acabados interiores (pisos/paneles).",
+                    "Verdadero, pero solo bambú.",
+                    "Falso, no se usaba madera."
+                ],
+                correct: 1,
+                why: "El hormigón armado desplazó a la madera y el adobe como sistema portante en la modernidad."
+            },
+            {
+                q: "Edificio icónico del Racionalismo institucional en Cuenca:",
+                opts: [
+                    "Catedral Vieja.",
+                    "Corte Suprema de Justicia (o IESS/Municipio).",
+                    "Casa de las Posadas.",
+                    "Museo Conceptas."
+                ],
+                correct: 1,
+                why: "Estos edificios introdujeron la escala monumental moderna, el brisoleil y la planta libre en la ciudad."
+            },
+            {
+                q: "[EXAMEN] Elemento característico de las fachadas modernas cuencanas para controlar la luz:",
+                opts: [
+                    "Columnas dóricas.",
+                    "Marroquinas (persianas/celosías de madera) y texturas de piedra/ladrillo visto.",
+                    "Arcos.",
+                    "Vidriales góticos."
+                ],
+                correct: 1,
+                why: "La 'marroquina' es la adaptación local funcionalista a los grandes ventanales para privacidad y sol."
+            },
+            {
+                q: "El barrio 'El Ejido' se planificó bajo el concepto de:",
+                opts: [
+                    "Damero colonial compacto.",
+                    "Ciudad Jardín moderna (avenidas anchas, retiros, zonas verdes).",
+                    "Laberinto medieval.",
+                    "Asentamiento informal."
+                ],
+                correct: 1,
+                why: "El Ejido representa la expansión moderna planificada, rompiendo con la manzana cerrada colonial."
+            },
+            {
+                q: "La 'Casa Ugarte Córdova' (1941) marca:",
+                opts: [
+                    "El fin de la colonia.",
+                    "La transición hacia la modernidad (Racionalismo temprano) con jardines y volúmenes puros.",
+                    "El estilo Inca.",
+                    "El Neoclasicismo."
+                ],
+                correct: 1,
+                why: "Es un hito de la ruptura tipológica: la casa ya no se cierra al patio, se abre al jardín."
+            },
+            {
+                q: "Materiales que definen la textura de la modernidad cuencana (Regionalismo Crítico):",
+                opts: [
+                    "Plástico y neón.",
+                    "Ladrillo visto y piedra de río (canto rodado) combinados con hormigón.",
+                    "Adobe enlucido.",
+                    "Cartón."
+                ],
+                correct: 1,
+                why: "Arquitectos locales adaptaron el modernismo usando materiales honestos de la región."
+            },
+            {
+                q: "El 'Cuartel de Bomberos' (1948-57) destaca por:",
+                opts: [
+                    "Ser colonial.",
+                    "Su torre de prácticas y estética funcionalista pura.",
+                    "Tener techo de paja.",
+                    "Ser de madera."
+                ],
+                correct: 1,
+                why: "Es uno de los primeros edificios diseñados estrictamente por su función (la forma de la torre responde a su uso)."
+            },
+            {
+                q: "Influencia de la arquitectura orgánica (Wright) en Cuenca:",
+                opts: [
+                    "Rascacielos.",
+                    "Integración vivienda-paisaje, uso de piedra/madera y horizontalidad.",
+                    "Iglesias góticas.",
+                    "Simetría axial."
+                ],
+                correct: 1,
+                why: "Se ve en viviendas que buscan mimetizarse con la topografía y usar materiales naturales."
+            }
+        ]
+    },
+    {
+        title: "03. Postmodernidad",
+        desc: "Reacción, Historicismo y Venturi",
+        qs: [
+            {
+                q: "[EXAMEN] Arquitecto representativo de la Postmodernidad Historicista:",
+                opts: ["Mies van der Rohe", "Robert Venturi", "Gropius", "Le Corbusier"],
+                correct: 1,
+                why: "Venturi desafió el dogma moderno con su libro 'Complejidad y Contradicción'."
+            },
+            {
+                q: "Frase de Venturi que contesta al 'Menos es más':",
+                opts: [
+                    "La forma sigue a la función.",
+                    "Menos es aburrido (Less is a bore).",
+                    "El ornamento es delito.",
+                    "Dios está en los detalles."
+                ],
+                correct: 1,
+                why: "Reivindicaba la riqueza visual, la ambigüedad y el simbolismo frente a la austeridad moderna."
+            },
+            {
+                q: "Característica clave de la Postmodernidad:",
+                opts: [
+                    "Rechazo a la historia.",
+                    "Retorno del ornamento, la ironía, el color y referencias históricas (arcos/columnas) libres.",
+                    "Vidrio puro.",
+                    "Estandarización."
+                ],
+                correct: 1,
+                why: "La arquitectura vuelve a 'hablar' usando elementos del pasado pero con técnicas modernas y sentido del humor."
+            },
+            {
+                q: "[EXAMEN] Rasgo postmoderno 'Recurso de arquitectura moderna' significa:",
+                opts: [
+                    "Rechazo tecnológico.",
+                    "Uso de tecnología moderna pero rescatando aspectos históricos/sociales (doble codificación).",
+                    "Copia literal.",
+                    "Igual al Racionalismo."
+                ],
+                correct: 1,
+                why: "No es volver a la construcción artesanal antigua, es usar la industria para crear formas con significado."
+            },
+            {
+                q: "La Postmodernidad surge con fuerza en:",
+                opts: ["Inicios S. XX", "Segunda mitad S. XX (70s-80s)", "S. XIX", "S. XXI"],
+                correct: 1,
+                why: "Nace como crítica a la crisis y monotonía del Movimiento Moderno tardío."
+            },
+            {
+                q: "El 'Portland Building' (Michael Graves) es ícono postmoderno por:",
+                opts: [
+                    "Ser invisible.",
+                    "Sus pilastras gigantes estilizadas y uso escenográfico del color en una caja de hormigón.",
+                    "Ser de vidrio.",
+                    "Ser de madera."
+                ],
+                correct: 1,
+                why: "Trata la fachada como un cartel decorado, rompiendo la honestidad estructural moderna."
+            },
+            {
+                q: "Aldo Rossi (Postmodernidad Racionalista) se enfoca en:",
+                opts: [
+                    "El caos.",
+                    "La memoria urbana, la tipología y formas geométricas puras monumentales.",
+                    "El neón.",
+                    "Formas orgánicas."
+                ],
+                correct: 1,
+                why: "Busca recuperar la 'Arquitectura de la Ciudad' y sus monumentos permanentes."
+            },
+            {
+                q: "Concepto de 'Doble Codificación' (Jencks):",
+                opts: [
+                    "Dos puertas.",
+                    "Hablar dos lenguajes: uno popular (tradición) y otro culto (vanguardia).",
+                    "Doble precio.",
+                    "Ambigüedad estructural."
+                ],
+                correct: 1,
+                why: "El edificio debe ser entendido y gustado tanto por el público general como por los expertos."
+            },
+            {
+                q: "La 'Casa Vanna Venturi' destaca por:",
+                opts: [
+                    "Ser un cubo.",
+                    "Su fachada 'rota' (frontón partido), simetría distorsionada y referencias a la casa tradicional.",
+                    "Techo plano.",
+                    "Ser rascacielos."
+                ],
+                correct: 1,
+                why: "Es el manifiesto construido de la complejidad y contradicción, pareciendo una casa de dibujo infantil pero distorsionada."
+            },
+            {
+                q: "Crítica principal del Postmodernismo al Modernismo:",
+                opts: [
+                    "Era caro.",
+                    "Su frialdad, falta de significado/identidad y destrucción de la ciudad histórica.",
+                    "Usaba hormigón.",
+                    "Era bajo."
+                ],
+                correct: 1,
+                why: "Acusaban a la arquitectura moderna de crear ciudades alienantes y sin memoria."
+            }
+        ]
+    },
+    {
+        title: "04. Contemporaneidad",
+        desc: "High-Tech, Deconstructivismo y Sostenibilidad",
+        qs: [
+            {
+                q: "La arquitectura 'High-Tech' (Pompidou) se caracteriza por:",
+                opts: [
+                    "Ocultar todo.",
+                    "Exhibir la estructura e instalaciones (tuberías) al exterior como estética.",
+                    "Usar ladrillo.",
+                    "Ser barata."
+                ],
+                correct: 1,
+                why: "El edificio se concibe como una máquina flexible, sacando las 'tripas' afuera para liberar el interior."
+            },
+            {
+                q: "El Centro Pompidou (París) es obra de:",
+                opts: ["Le Corbusier", "Renzo Piano y Richard Rogers", "Mies", "Hadid"],
+                correct: 1,
+                why: "Es el edificio fundacional del High-Tech, polémico por parecer una refinería en el centro de París."
+            },
+            {
+                q: "El 'Deconstructivismo' (Gehry, Hadid) busca:",
+                opts: [
+                    "Simetría.",
+                    "Fragmentación, formas no lineales, caos controlado y desafiar la gravedad.",
+                    "Clasicismo.",
+                    "Ecología."
+                ],
+                correct: 1,
+                why: "Rompe la geometría euclidiana creando formas fluidas, explosivas o inestables."
+            },
+            {
+                q: "Norman Foster es exponente de:",
+                opts: [
+                    "Vernáculo.",
+                    "High-Tech y Eco-Tech (tecnología sostenible).",
+                    "Barroco.",
+                    "Historicismo."
+                ],
+                correct: 1,
+                why: "Sus edificios (Reichstag, Gherkin) usan la más alta tecnología para la eficiencia energética."
+            },
+            {
+                q: "[EXAMEN] Edificio conocido como 'The Shard' (La Astilla) en Londres:",
+                opts: [
+                    "Iglesia.",
+                    "Rascacielos piramidal de vidrio diseñado por Renzo Piano.",
+                    "Museo.",
+                    "Puente."
+                ],
+                correct: 1,
+                why: "Ícono contemporáneo que redefine el skyline de Londres."
+            },
+            {
+                q: "Alejandro Aravena (Elemental) propone:",
+                opts: [
+                    "Lujo.",
+                    "Vivienda social progresiva ('media casa') y sostenibilidad participativa.",
+                    "Aeropuertos.",
+                    "Estadios."
+                ],
+                correct: 1,
+                why: "Solución donde el Estado da la mitad difícil de la casa y el usuario completa el resto."
+            },
+            {
+                q: "El Museo Guggenheim de Bilbao (Gehry) destaca por:",
+                opts: [
+                    "Ser cuadrado.",
+                    "Formas curvas de titanio y el 'Efecto Bilbao' (revitalización urbana).",
+                    "Ser invisible.",
+                    "Columnas."
+                ],
+                correct: 1,
+                why: "Demostró que un edificio espectacular puede transformar la economía de una ciudad."
+            },
+            {
+                q: "La Eco-Arquitectura prioriza:",
+                opts: [
+                    "Estética.",
+                    "Eficiencia energética y bajo impacto ambiental.",
+                    "Aire acondicionado.",
+                    "Altura."
+                ],
+                correct: 1,
+                why: "Respuesta necesaria a la crisis climática actual."
+            },
+            {
+                q: "Zaha Hadid fue pionera en el uso de:",
+                opts: [
+                    "Reglas T.",
+                    "Herramientas digitales paramétricas para formas fluidas.",
+                    "Adobe.",
+                    "Arcos."
+                ],
+                correct: 1,
+                why: "Su 'arquitectura líquida' fue posible gracias al software avanzado."
+            },
+            {
+                q: "'30 St Mary Axe' (The Gherkin) es famoso por:",
+                opts: [
+                    "Ser cuadrado.",
+                    "Forma aerodinámica de 'pepinillo' y estructura diagrid.",
+                    "Madera.",
+                    "Sin ventanas."
+                ],
+                correct: 1,
+                why: "Diseño de Foster que reduce la deflexión del viento y favorece la ventilación."
+            }
+        ]
+    }
+];
+
+// SYSTEM LOGIC v6.1 (With BACK button)
+const APP = {
+    lvl: 0,
+    qIdx: 0,
+    score: 0,
+    time: 0,
+    timerInt: null,
+    completed: [],
+    log: {}, // Saves answers: { 0:1, 1:3 ... }
+
+    init() {
+        this.renderNav();
+        this.startTimer();
+        this.updateStats();
+    },
+
+    startTimer() {
+        this.timerInt = setInterval(() => {
+            this.time++;
+            const m = Math.floor(this.time/60).toString().padStart(2,'0');
+            const s = (this.time%60).toString().padStart(2,'0');
+            document.getElementById('ui-timer').innerText = `${m}:${s}`;
+        }, 1000);
+    },
+
+    renderNav() {
+        const list = document.getElementById('nav-list');
+        list.innerHTML = DB.map((l, i) => {
+            const locked = i > 0 && !this.completed.includes(i-1) && i !== this.lvl;
+            const active = i === this.lvl;
+            const done = this.completed.includes(i);
+            return `
+                <div class="nav-btn ${active?'active':''} ${locked?'locked':''}" onclick="${locked?'':'APP.goto('+i+')'}">
+                    <span class="nav-title">${done?'[✓] ':''}${l.title}</span>
+                    <span class="nav-sub">${l.desc}</span>
+                </div>
+            `;
+        }).join('');
+    },
+
+    goto(i) {
+        this.lvl = i;
+        this.qIdx = 0;
+        this.log = {}; // Reset log for new level attempt
+        this.renderNav();
+        this.renderQ();
+        this.addStream(`SYSTEM: Loading Module ${i}... OK`);
+    },
+
+    startLevel(i) { this.goto(i); },
+
+    renderQ() {
+        const data = DB[this.lvl].qs[this.qIdx];
+        const total = DB[this.lvl].qs.length;
+        const prevAns = this.log[this.qIdx]; // Check if already answered
+
+        const area = document.getElementById('quiz-area');
+        area.innerHTML = `
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            
+            <div class="q-meta">
+                <span>QUERY ${this.qIdx + 1}/${total}</span>
+                <span>${DB[this.lvl].title}</span>
+            </div>
+            <div class="q-text">${data.q}</div>
+            <div class="opts-grid">
+                ${data.opts.map((o, i) => `
+                    <div class="opt" id="opt-${i}" onclick="APP.sel(${i})">
+                        <span class="key">[${i+1}]</span> ${o}
+                    </div>
+                `).join('')}
+            </div>
+            
+            <div id="console" class="console"></div>
+
+            <div class="ctrl-panel">
+                <button class="btn" onclick="APP.prev()" ${this.qIdx === 0 ? 'disabled' : ''}>
+                    < PREVIOUS
+                </button>
+                <button class="btn btn-exec" id="btn-exec" onclick="APP.exec()" disabled>
+                    EXECUTE >
+                </button>
+            </div>
+        `;
+
+        // If previously answered, restore state
+        if (prevAns !== undefined) {
+            this.restore(prevAns, data);
+        }
+    },
+
+    sel(i) {
+        if (this.log[this.qIdx] !== undefined) return; // Prevent changing answer if locked
+        document.querySelectorAll('.opt').forEach(el => el.classList.remove('selected'));
+        document.getElementById(`opt-${i}`).classList.add('selected');
+        const btn = document.getElementById('btn-exec');
+        btn.disabled = false;
+        btn.dataset.sel = i;
+    },
+
+    exec() {
+        const sel = parseInt(document.getElementById('btn-exec').dataset.sel);
+        const data = DB[this.lvl].qs[this.qIdx];
+        
+        // Save to log
+        this.log[this.qIdx] = sel;
+
+        // Logic
+        if (sel === data.correct) {
+            this.score += 10;
+            this.addStream(`> Correct: ${data.why}`);
+        } else {
+            this.addStream(`> Error. Analysis: ${data.why}`);
+        }
+        
+        this.updateStats();
+        this.restore(sel, data); // Show visual feedback
+    },
+
+    restore(sel, data) {
+        const console = document.getElementById('console');
+        const btn = document.getElementById('btn-exec');
+        
+        // Lock UI
+        document.querySelectorAll('.opt').forEach(el => {
+            el.classList.remove('selected');
+            el.classList.add('disabled');
+            el.style.pointerEvents = 'none';
+        });
+
+        const isCorrect = sel === data.correct;
+        
+        if (isCorrect) {
+            document.getElementById(`opt-${sel}`).classList.add('correct');
+            console.className = "console ok";
+            console.innerHTML = `STATUS: VERIFIED<br><div class="log-msg">${data.why}</div>`;
+        } else {
+            document.getElementById(`opt-${sel}`).classList.add('wrong');
+            document.getElementById(`opt-${data.correct}`).classList.add('correct');
+            console.className = "console err";
+            console.innerHTML = `STATUS: FAILURE<br><div class="log-msg">${data.why}</div>`;
+        }
+        console.style.display = 'block';
+
+        // Prepare Next Button
+        const isLast = this.qIdx === DB[this.lvl].qs.length - 1;
+        btn.innerText = isLast ? "FINISH MODULE" : "NEXT QUERY >";
+        btn.disabled = false;
+        btn.onclick = () => isLast ? this.finish() : this.next();
+    },
+
+    next() {
+        this.qIdx++;
+        this.renderQ();
+    },
+
+    prev() {
+        if (this.qIdx > 0) {
+            this.qIdx--;
+            this.renderQ();
+        }
+    },
+
+    finish() {
+        if (!this.completed.includes(this.lvl)) this.completed.push(this.lvl);
+        const next = this.lvl + 1;
+        const hasNext = next < DB.length;
+
+        document.getElementById('quiz-area').innerHTML = `
+            <div style="text-align:center; padding:60px;">
+                <h2 style="color:var(--success); font-family:'Orbitron'; margin-bottom:20px;">MODULE COMPLETE</h2>
+                <p style="color:#aaa; margin-bottom:40px;">Data integration successful.</p>
+                ${hasNext 
+                    ? `<button class="btn btn-exec" onclick="APP.goto(${next})">INITIALIZE NEXT BLOCK</button>` 
+                    : `<div style="border:1px solid var(--cyan); padding:20px; color:var(--cyan);">ALL SYSTEMS GREEN. READY FOR EXAM.</div>`}
+            </div>
+        `;
+        this.renderNav();
+    },
+
+    updateStats() {
+        // Simple % calc
+        const totalQs = DB.reduce((acc, l) => acc + l.qs.length, 0);
+        const maxScore = totalQs * 10; 
+        const p = Math.round((this.score / maxScore) * 100) || 0;
+        document.getElementById('ui-score').innerText = p + "%";
+    },
+
+    addStream(txt) {
+        const feed = document.getElementById('feed');
+        if (feed.innerText.includes("Awaiting")) feed.innerHTML = '';
+        if (feed.innerHTML.includes(txt.substring(0,20))) return;
+        
+        const card = document.createElement('div');
+        card.className = "data-card";
+        card.innerText = txt;
+        feed.prepend(card);
+    }
+};
+
+APP.init();
+</script>
+</body>
+</html>
